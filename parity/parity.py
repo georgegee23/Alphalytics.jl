@@ -120,6 +120,13 @@ def make_inputs():
     holed = book.copy()
     holed.iloc[30] = np.nan
     out["holed_returns"] = holed
+
+    # A factor with no values on its first two dates and on dates 25-27, so
+    # the IC series has gaps: overlap is counted in dates across them.
+    gapped = factor.copy()
+    gapped.iloc[:2] = np.nan
+    gapped.iloc[25:28] = np.nan
+    out["gapped_factor"] = gapped
     return out
 
 
@@ -348,6 +355,20 @@ def cases(d):
     c["overlap_t_pvalue"] = lambda: pd.DataFrame(
         {a: [_overlap_t_pvalue(swing, o, a) for o in range(1, 7)] for a in ("two-sided", "greater", "less")},
         index=range(1, 7))
+    # IC series with gaps: dates without an IC still count in the lags and spacing.
+    swing_gap = swing.copy()
+    swing_gap.iloc[[3, 4, 50, 120]] = np.nan
+    c["overlap_t_pvalue_gap"] = lambda: pd.DataFrame(
+        {a: [_overlap_t_pvalue(swing_gap, o, a) for o in range(1, 7)] for a in ("two-sided", "greater", "less")},
+        index=range(1, 7))
+    g = d["gapped_factor"]
+    for alternative in ("two-sided", "greater"):
+        for periods in (1, 3, 6):
+            c[f"ic_summary_gap_{alternative}_{periods}"] = lambda a=alternative, p=periods: al.ic_summary(
+                g, ar, p, alternative=a)
+    c["ic_summary_gap_groups"] = lambda: al.ic_summary(g, ar, 4, method="pearson", groups=gs)
+    c["ic_decay_gap"] = lambda: al.ic_decay(g, ar, max_periods=8)
+    c["ic_decay_gap_marginal"] = lambda: al.ic_decay(g, ar, max_periods=5, cumulative=False, groups=gf)
 
     # quantiles
     c["to_quantiles_5"] = lambda: q5

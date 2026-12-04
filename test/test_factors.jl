@@ -183,6 +183,35 @@ end
     @test_throws ArgumentError ic_summary(flat, flat)
 end
 
+@testset "ic_summary counts overlap in dates across a gap" begin
+    f, r = predictive()
+    periods = 3
+    f[10:11, Not("Date")] .= missing          # no IC on dates 10 and 11
+    row = ic_summary(f, r, periods)[1, :]
+    ic = information_coefficient(f, r, periods).IC
+    @test all(ismissing, ic[10:11]) && all(ismissing, ic[(end - periods + 1):end])
+    @test count(!ismissing, ic) == length(ic) - 5
+
+    # Autocovariances of ICs exactly k dates apart; a pair with a missing side adds nothing.
+    x = collect(skipmissing(ic))
+    e = [ismissing(v) ? 0.0 : v - mean(x) for v in ic]
+    lr = sum(e .* e) + 2 * sum(sum(e[(k + 1):end] .* e[1:(end - k)]) for k in (1, 2))
+    lr /= length(x) - 1
+    t_hh = mean(x) / sqrt(lr / length(x))
+    @test approx(row["T P-Value"], 2 * ccdf(TDist(length(x) - 1), abs(t_hh)))
+    # Counting ICs instead of dates would pair dates 9 and 12 as one apart.
+    @test !isapprox(row["T P-Value"], AL._overlap_t_pvalue(x, periods, :two_sided); rtol = 1e-6)
+
+    # Rank tests: ICs at least 3 dates apart, in order from the first. After
+    # date 7 the next IC is on date 12, not on date 13 (every third IC).
+    sample = ic[[1, 4, 7, (12:periods:(length(ic) - periods))...]]
+    @test !any(ismissing, sample)
+    sample = collect(Float64, sample)
+    @test approx(row["Wilcoxon P-Value"], AL._wilcoxon_pvalue(sample, :two_sided))
+    @test approx(row["Sign P-Value"], AL._binom_pvalue(count(>(0), sample), length(sample), :two_sided))
+    @test row.Observations == length(x)
+end
+
 @testset "Hansen-Hodrick falls back to Newey-West" begin
     # ICs that swing sign every period: the autocovariances in full sum to a
     # negative variance, the Bartlett-weighted ones do not.

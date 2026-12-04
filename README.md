@@ -74,6 +74,10 @@ q = to_quantiles(factor, 5; groups = sectors)      # sectors: Dict(asset => labe
 long_short_returns(q, asset_returns; holding = 3, cost = 0.001)
 ```
 
+`ic_summary` and `ic_decay` count the overlap of forward returns in dates: ICs
+fewer than `periods` dates apart share returns, and a date without an IC leaves
+a gap rather than bringing its neighbours closer.
+
 Books (`portfolio_returns`, `long_short_returns`, `quantile_returns`) refuse a
 date between the first and last returns on which no asset has a return:
 drop or fill such rows. Blank rows before the first or after the last return
@@ -191,7 +195,7 @@ using Pkg; Pkg.test("Alphalytics")
 
 `test/` ports the Python test suite (every non-plotting test) and adds
 Julia-side checks: returns below -100%, `DateTime` benchmarks and the Kendall
-pair counts against brute force. That is about 1,010 assertions. The random
+pair counts against brute force. That is about 1,020 assertions. The random
 fixtures of `tests/conftest.py` are drawn with the same NumPy seeds by
 `test/make_fixtures.py` and stored in `test/fixtures.jl`, so the tests run on
 the same numbers without Python.
@@ -199,12 +203,12 @@ the same numbers without Python.
 ## Parity
 
 `parity/` runs both packages on the same inputs and compares every value of
-208 cases: returns metrics, tables, IC statistics (the Hansen-Hodrick t-test,
+218 cases: returns metrics, tables, IC statistics (the Hansen-Hodrick t-test,
 its Newey-West fallback and the rank-test p-values), quantiles (including
 heavily tied factors with empty buckets), turnover, and portfolio and
 long-short returns. The data has gaps, late starts, ties, constant
-cross-sections, returns of -100% and below, and `DateTime` benchmarks against
-`Date` returns. Cases where Python raises check that Julia throws the
+cross-sections, IC series with gaps, returns of -100% and below, and
+`DateTime` benchmarks against `Date` returns. Cases where Python raises check that Julia throws the
 counterpart (`ArgumentError` for `ValueError`/`TypeError`,
 `InsufficientHistoryError` for itself):
 

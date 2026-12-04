@@ -173,24 +173,31 @@ end
 """
 t-test of mean IC = 0 for ICs whose forward returns span `overlap` periods.
 
-Neighbouring ICs share up to `overlap - 1` periods of returns, so their
-autocovariances run to lag `overlap - 1` and stop there. The long-run variance
-adds those autocovariances in full (Hansen-Hodrick): for ICs of independent
-periods it estimates the true variance, which Newey-West's declining weights
-understate (by about a third at 26 periods). Sampling noise can make that sum
-zero or negative; Newey-West over the same lags, which cannot be negative, is
-used then.
+`x` has one entry per date, NaN where there is no IC. ICs up to `overlap - 1`
+dates apart share periods of returns, so their autocovariances run to lag
+`overlap - 1` and stop there. Lags count dates, not ICs: a date without an IC
+is a gap, so it does not make two ICs look closer than they are; a pair with a
+missing side adds nothing.
 
-With `overlap=1` both are the ordinary one-sample t-test: the variance uses the
-same `n - 1` divisor, and the test has `n - 1` degrees of freedom.
+The long-run variance adds those autocovariances in full (Hansen-Hodrick): for
+ICs of independent periods it estimates the true variance, which Newey-West's
+declining weights understate (by about a third at 26 periods). Sampling noise
+can make that sum zero or negative; Newey-West over the same lags, which cannot
+be negative, is used then.
+
+With `overlap=1` both are the ordinary one-sample t-test on the ICs there are:
+the variance uses the `n - 1` divisor, and the test has `n - 1` degrees of
+freedom.
 """
 function _overlap_t_pvalue(x::AbstractVector{Float64}, overlap::Integer, alternative::Symbol)
-    n = length(x)
-    m = sum(x) / n
-    e = x .- m
+    valid = .!isnan.(x)
+    n = count(valid)
+    dates = length(x)
+    m = sum(x[valid]) / n
+    e = [v ? xi - m : 0.0 for (xi, v) in zip(x, valid)]
     gamma0 = sum(abs2, e)
-    lags = 1:min(overlap - 1, n - 1)
-    autocov = [sum(e[i + k] * e[i] for i in 1:(n - k)) for k in lags]
+    lags = 1:min(overlap - 1, dates - 1)
+    autocov = [sum(e[i + k] * e[i] for i in 1:(dates - k)) for k in lags]
     long_run = (gamma0 + 2 * sum(autocov; init = 0.0)) / (n - 1)
     if long_run <= 0
         long_run = (gamma0 + 2 * sum((1 - k / overlap) * g for (k, g) in zip(lags, autocov); init = 0.0)) / (n - 1)
@@ -199,23 +206,40 @@ function _overlap_t_pvalue(x::AbstractVector{Float64}, overlap::Integer, alterna
     return _t_pvalue(m / sqrt(long_run / n), n - 1, alternative)
 end
 
+"""Which of the increasing `positions` to keep so that each is at least `gap` after the last kept."""
+function _spaced(positions::AbstractVector{<:Integer}, gap::Integer)
+    keep = Int[]
+    last = typemin(Int) ÷ 2
+    for (i, position) in enumerate(positions)
+        if position - last >= gap
+            push!(keep, i)
+            last = position
+        end
+    end
+    return keep
+end
+
 const _IC_COLUMNS = ["Mean", "Std", "ICIR", "Skew", "Kurtosis", "T P-Value", "Wilcoxon P-Value",
                      "IC > 0", "Sign P-Value", "Observations"]
 
 """
-Summary statistics and significance tests for one series of ICs (no gaps).
+Summary statistics and significance tests for one series of ICs.
 
-`overlap` is the number of periods each IC's forward return spans. Consecutive
-ICs then share `overlap - 1` periods of returns, so the t-test uses
-autocovariances up to that lag (`_overlap_t_pvalue`), and the rank
-tests use every `overlap`-th IC, which share none.
+`ic_by_date` has one entry per date, NaN where there is no IC, so that
+distances between ICs are counted in dates. `overlap` is the number of periods
+each IC's forward return spans: ICs fewer than `overlap` dates apart share
+returns, so the t-test uses autocovariances up to lag `overlap - 1`
+(`_overlap_t_pvalue`), and the rank tests use ICs at least `overlap` dates
+apart, taken in order from the first, which share none.
 """
-function _ic_stats(ic::AbstractVector{Float64}, alternative::Symbol, overlap::Integer = 1)
+function _ic_stats(ic_by_date::AbstractVector{Float64}, alternative::Symbol, overlap::Integer = 1)
+    positions = findall(!isnan, ic_by_date)
+    ic = ic_by_date[positions]
     n = length(ic)
     m = n > 0 ? sum(ic) / n : NaN
     sd = n > 1 ? _nanstd(ic, 1) : NaN
     spread = n > 1 && !_isclose0(sd, 1e-12)
-    sample = ic[1:overlap:end]
+    sample = ic[_spaced(positions, overlap)]
     positive = count(>(0), sample)
 
     if n < 2
@@ -226,7 +250,7 @@ function _ic_stats(ic::AbstractVector{Float64}, alternative::Symbol, overlap::In
                   (alternative === :two_sided && m != 0)
         t_pval = wilcoxon_pval = rejects ? 0.0 : 1.0
     else
-        t_pval = _overlap_t_pvalue(ic, overlap, alternative)
+        t_pval = _overlap_t_pvalue(ic_by_date, overlap, alternative)
         wilcoxon_pval = (length(sample) > 1 && any(!=(0), sample)) ? _wilcoxon_pvalue(sample, alternative) : NaN
     end
 
@@ -266,9 +290,10 @@ For `periods > 1` the forward returns of consecutive dates overlap by
 overstate significance. The t-test then uses a Hansen-Hodrick variance, which
 adds the ICs' autocovariances up to lag `periods - 1` in full (Newey-West over
 the same lags when that sum is not positive), and the Wilcoxon and sign tests
-use every `periods`-th IC, starting from the first, which share no returns. The
-descriptive columns use every IC. For `periods=1` all three are the ordinary
-tests.
+use ICs at least `periods` dates apart, taken in order from the first, which
+share no returns. Distances count dates, so a date without an IC leaves a gap
+rather than bringing its neighbours closer. The descriptive columns use every
+IC. For `periods=1` all three are the ordinary tests.
 
 `alternative` is the alternative hypothesis of the tests: `:two_sided` (the
 default), `:greater` (IC > 0, for a factor whose sign was fixed before looking
@@ -286,8 +311,8 @@ function ic_summary(factor::AbstractDataFrame, returns::AbstractDataFrame, perio
     alt = _alternative(alternative)
     f, r, m = _factor_inputs(factor, returns, method)
     k = _check_positive_int(periods, "periods")
-    ic = _finite(_ic_series(f, r, k, m, _group_codes(groups, f)))
-    isempty(ic) && throw(ArgumentError(
+    ic = _ic_series(f, r, k, m, _group_codes(groups, f))
+    all(isnan, ic) && throw(ArgumentError(
         "No date has an IC: each needs two assets with a factor and a forward return"))
     return _ic_table([k], [_ic_stats(ic, alt, k)])
 end
@@ -327,13 +352,13 @@ function ic_decay(factor::AbstractDataFrame, returns::AbstractDataFrame, max_per
     horizons = 1:s:kmax
     rows = map(horizons) do k
         if cumulative
-            return _ic_stats(_finite(_ic_series(f, r, k, m, codes)), alt, k)
+            return _ic_stats(_ic_series(f, r, k, m, codes), alt, k)
         end
         # The factor at t, moved to t+k-1, meets the one-period return at t+k;
         # its groups move with it.
         lagged = codes === nothing ? nothing : _shift_rows(codes, k - 1, 0)
         ic = _cross_sectional_ic(_shift_rows(f.values, k - 1, NaN), _forward(r.values, 1), m, lagged)
-        return _ic_stats(_finite(ic), alt)
+        return _ic_stats(ic, alt)
     end
     return _ic_table(collect(horizons), rows)
 end

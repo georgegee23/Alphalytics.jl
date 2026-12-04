@@ -235,6 +235,20 @@ function cases(dir)
         "Overlap" => 1:6,
         (string(a) => [Alphalytics._overlap_t_pvalue(swing, o, Symbol(replace(a, "-" => "_"))) for o in 1:6]
          for a in ("two-sided", "greater", "less"))...)
+    # IC series with gaps: dates without an IC still count in the lags and spacing.
+    swing_gap = copy(swing)
+    swing_gap[[4, 5, 51, 121]] .= NaN
+    c["overlap_t_pvalue_gap"] = () -> DataFrame(
+        "Overlap" => 1:6,
+        (string(a) => [Alphalytics._overlap_t_pvalue(swing_gap, o, Symbol(replace(a, "-" => "_"))) for o in 1:6]
+         for a in ("two-sided", "greater", "less"))...)
+    g = input("gapped_factor")
+    for alternative in ("two-sided", "greater"), periods in (1, 3, 6)
+        c["ic_summary_gap_$(alternative)_$(periods)"] = () -> ic_summary(g, ar, periods; alternative)
+    end
+    c["ic_summary_gap_groups"] = () -> ic_summary(g, ar, 4; method = :pearson, groups = gs)
+    c["ic_decay_gap"] = () -> ic_decay(g, ar, 8)
+    c["ic_decay_gap_marginal"] = () -> ic_decay(g, ar, 5; cumulative = false, groups = gf)
 
     # quantiles
     c["to_quantiles_5"] = () -> q5
