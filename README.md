@@ -12,7 +12,7 @@ Plotting is not ported yet.
 
 ```julia
 using Pkg
-Pkg.develop(path = raw"D:\QuantLibs\Julia\Alphalytics.jl")
+Pkg.develop(path = raw"D:\QuantLibs\Julia\Alphalytics")
 ```
 
 ## Data layout
