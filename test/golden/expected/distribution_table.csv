@@ -1,0 +1,29 @@
+key	column	value
+Core	N Obs	120.0
+Late	N Obs	81.0
+Gappy	N Obs	116.0
+Drift	N Obs	120.0
+Core	N Left Tail	6.0
+Late	N Left Tail	4.0
+Gappy	N Left Tail	6.0
+Drift	N Left Tail	6.0
+Core	N Right Tail	6.0
+Late	N Right Tail	4.0
+Gappy	N Right Tail	6.0
+Drift	N Right Tail	6.0
+Core	CVaR 95%	-0.07939355951584152
+Late	CVaR 95%	-0.14768715191605777
+Gappy	CVaR 95%	-0.06142008720343045
+Drift	CVaR 95%	-0.08401099003432304
+Core	CVaR 99%	-0.09252749137774738
+Late	CVaR 99%	-0.17558132071875732
+Gappy	CVaR 99%	-0.07754246142083043
+Drift	CVaR 99%	-0.11044204174796302
+Core	Skewness	-0.2865063274557151
+Late	Skewness	-0.6024374249578764
+Gappy	Skewness	-0.5184810132750101
+Drift	Skewness	-0.21348309447257832
+Core	Excess Kurtosis	-0.0369850521711399
+Late	Excess Kurtosis	0.28246160133494636
+Gappy	Excess Kurtosis	0.6556403515263489
+Drift	Excess Kurtosis	0.4221840840632103

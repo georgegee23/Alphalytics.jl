@@ -4,6 +4,11 @@ Returns and equity-factor analytics for Julia: performance, risk and
 benchmark-relative statistics of return series, and information coefficients,
 quantile books, turnover and trading costs of factors.
 
+> **Branch `v0.2`: rewrite in progress.** The module is empty while v0.2 is
+> built; see [REWRITE_PLAN.md](REWRITE_PLAN.md) and the shared definitions in
+> [docs/src/semantics.md](docs/src/semantics.md). The rest of this README
+> describes v0.1, tagged `v0.1.0`.
+
 This is a port of the Python package
 [`alphalytics`](../../Python/Alphalytics) (`D:\QuantLibs\Python\Alphalytics`).
 It has the same function names and the same semantics. A parity script checks

@@ -1,0 +1,97 @@
+key	column	value
+2017-03-31|Core	Trough	2018-03-31
+2017-03-31|Core	Depth	-0.2760933820963003
+2017-03-31|Core	Volatility (Ann)	0.11228415994308732
+2017-03-31|Core	Time to Trough	8.0
+2017-03-31|Core	Time to Recovery	25.0
+2017-03-31|Core	Periods Underwater	12.0
+2017-03-31|Late	Trough	2018-03-31
+2017-03-31|Late	Depth	-0.40784293475750444
+2017-03-31|Late	Volatility (Ann)	0.16477868148264743
+2017-03-31|Late	Time to Trough	12.0
+2017-03-31|Late	Time to Recovery	54.0
+2017-03-31|Late	Periods Underwater	12.0
+2017-03-31|Gappy	Trough	2018-03-31
+2017-03-31|Gappy	Depth	-0.12009711469210049
+2017-03-31|Gappy	Volatility (Ann)	0.08846414795490727
+2017-03-31|Gappy	Time to Trough	10.0
+2017-03-31|Gappy	Time to Recovery	35.0
+2017-03-31|Gappy	Periods Underwater	10.0
+2017-03-31|Drift	Trough	2018-03-31
+2017-03-31|Drift	Depth	-0.2755943027023776
+2017-03-31|Drift	Volatility (Ann)	0.12119219590561611
+2017-03-31|Drift	Time to Trough	12.0
+2017-03-31|Drift	Time to Recovery	nan
+2017-03-31|Drift	Periods Underwater	12.0
+2022-02-28|Core	Trough	2022-12-31
+2022-02-28|Core	Depth	-0.13825304725167664
+2022-02-28|Core	Volatility (Ann)	0.19753133644776916
+2022-02-28|Core	Time to Trough	10.0
+2022-02-28|Core	Time to Recovery	4.0
+2022-02-28|Core	Periods Underwater	9.0
+2022-02-28|Late	Trough	2022-12-31
+2022-02-28|Late	Depth	-0.31499985074852
+2022-02-28|Late	Volatility (Ann)	0.3014053423765306
+2022-02-28|Late	Time to Trough	10.0
+2022-02-28|Late	Time to Recovery	nan
+2022-02-28|Late	Periods Underwater	10.0
+2022-02-28|Gappy	Trough	2022-12-31
+2022-02-28|Gappy	Depth	-0.09473810916328251
+2022-02-28|Gappy	Volatility (Ann)	0.12666926006311632
+2022-02-28|Gappy	Time to Trough	2.0
+2022-02-28|Gappy	Time to Recovery	6.0
+2022-02-28|Gappy	Periods Underwater	5.0
+2022-02-28|Drift	Trough	2022-12-31
+2022-02-28|Drift	Depth	-0.15044299647704285
+2022-02-28|Drift	Volatility (Ann)	0.09908731462543546
+2022-02-28|Drift	Time to Trough	10.0
+2022-02-28|Drift	Time to Recovery	nan
+2022-02-28|Drift	Periods Underwater	10.0
+2016-01-31|Core	Trough	2016-03-31
+2016-01-31|Core	Depth	-0.11305441144233064
+2016-01-31|Core	Volatility (Ann)	0.05801098150383507
+2016-01-31|Core	Time to Trough	2.0
+2016-01-31|Core	Time to Recovery	6.0
+2016-01-31|Core	Periods Underwater	2.0
+2016-01-31|Late	Trough	2016-03-31
+2016-01-31|Late	Depth	nan
+2016-01-31|Late	Volatility (Ann)	nan
+2016-01-31|Late	Time to Trough	nan
+2016-01-31|Late	Time to Recovery	nan
+2016-01-31|Late	Periods Underwater	nan
+2016-01-31|Gappy	Trough	2016-03-31
+2016-01-31|Gappy	Depth	-0.06306515260022916
+2016-01-31|Gappy	Volatility (Ann)	0.16919696977983903
+2016-01-31|Gappy	Time to Trough	2.0
+2016-01-31|Gappy	Time to Recovery	5.0
+2016-01-31|Gappy	Periods Underwater	1.0
+2016-01-31|Drift	Trough	2016-03-31
+2016-01-31|Drift	Depth	-0.04127529525478579
+2016-01-31|Drift	Volatility (Ann)	0.1443419184239562
+2016-01-31|Drift	Time to Trough	2.0
+2016-01-31|Drift	Time to Recovery	3.0
+2016-01-31|Drift	Periods Underwater	1.0
+2013-01-31|Core	Trough	2013-02-28
+2013-01-31|Core	Depth	-0.045354943894430066
+2013-01-31|Core	Volatility (Ann)	0.13072400424022604
+2013-01-31|Core	Time to Trough	1.0
+2013-01-31|Core	Time to Recovery	3.0
+2013-01-31|Core	Periods Underwater	2.0
+2013-01-31|Late	Trough	2013-02-28
+2013-01-31|Late	Depth	nan
+2013-01-31|Late	Volatility (Ann)	nan
+2013-01-31|Late	Time to Trough	nan
+2013-01-31|Late	Time to Recovery	nan
+2013-01-31|Late	Periods Underwater	nan
+2013-01-31|Gappy	Trough	2013-02-28
+2013-01-31|Gappy	Depth	-0.08351878084214737
+2013-01-31|Gappy	Volatility (Ann)	0.04397456416567485
+2013-01-31|Gappy	Time to Trough	2.0
+2013-01-31|Gappy	Time to Recovery	12.0
+2013-01-31|Gappy	Periods Underwater	2.0
+2013-01-31|Drift	Trough	2013-02-28
+2013-01-31|Drift	Depth	-0.12298095370687157
+2013-01-31|Drift	Volatility (Ann)	0.0973008006006732
+2013-01-31|Drift	Time to Trough	2.0
+2013-01-31|Drift	Time to Recovery	8.0
+2013-01-31|Drift	Periods Underwater	2.0

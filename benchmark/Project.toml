@@ -1,0 +1,10 @@
+[deps]
+Alphalytics = "c5563b04-2cdb-4ff5-a543-6873306c51aa"
+BenchmarkTools = "6e4b80f9-dd63-53aa-95a3-0cdb28fa8baf"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+
+[sources]
+Alphalytics = {path = ".."}
+
+[compat]
+BenchmarkTools = "1"

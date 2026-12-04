@@ -1,0 +1,9 @@
+[deps]
+Alphalytics = "c5563b04-2cdb-4ff5-a543-6873306c51aa"
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+
+[sources]
+Alphalytics = {path = ".."}
+
+[compat]
+Documenter = "1"

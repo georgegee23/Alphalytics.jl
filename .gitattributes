@@ -1,0 +1,2 @@
+# Golden data is compared byte for byte by test/golden/update.jl: keep LF everywhere.
+test/golden/** text eol=lf
